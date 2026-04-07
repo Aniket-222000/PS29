@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Lightweight CRM - Manage your contacts, deals, and pipeline with ease">
+    <title>Lightweight CRM — Pipeline &amp; Reminders</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Auth Page -->
+    <div id="auth-page" class="auth-page">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <div class="logo-icon">💎</div>
+                <h1>Lightweight CRM</h1>
+                <p>Manage your pipeline, contacts &amp; deals</p>
+            </div>
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="Auth.showLogin()" id="login-tab">Sign In</button>
+                <button class="auth-tab" onclick="Auth.showRegister()" id="register-tab">Sign Up</button>
+            </div>
+            <div class="auth-error" id="auth-error"></div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="Auth.login(event)">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" id="login-username" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="login-password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;" id="login-btn">
+                    Sign In
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="hidden" onsubmit="Auth.register(event)">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="reg-fullname" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" id="reg-username" placeholder="johndoe" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="reg-email" placeholder="john@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="reg-password" placeholder="Min 6 characters" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;" id="register-btn">
+                    Create Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app-container" class="hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">💎</div>
+                <span class="sidebar-title">CRM</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <div class="nav-item active" data-page="dashboard" onclick="App.navigate('dashboard')">
+                        <span class="nav-icon">📊</span>
+                        <span>Dashboard</span>
+                    </div>
+                    <div class="nav-item" data-page="pipeline" onclick="App.navigate('pipeline')">
+                        <span class="nav-icon">🔄</span>
+                        <span>Pipeline</span>
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Manage</div>
+                    <div class="nav-item" data-page="contacts" onclick="App.navigate('contacts')">
+                        <span class="nav-icon">👥</span>
+                        <span>Contacts</span>
+                    </div>
+                    <div class="nav-item" data-page="deals" onclick="App.navigate('deals')">
+                        <span class="nav-icon">💰</span>
+                        <span>Deals</span>
+                    </div>
+                    <div class="nav-item" data-page="activities" onclick="App.navigate('activities')">
+                        <span class="nav-icon">📋</span>
+                        <span>Activities</span>
+                    </div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Tools</div>
+                    <div class="nav-item" data-page="reminders" onclick="App.navigate('reminders')">
+                        <span class="nav-icon">⏰</span>
+                        <span>Reminders</span>
+                    </div>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile" onclick="Auth.logout()">
+                    <div class="user-avatar" id="user-avatar">A</div>
+                    <div class="user-info">
+                        <div class="user-name" id="user-display-name">Admin</div>
+                        <div class="user-role" id="user-display-role">ADMIN</div>
+                    </div>
+                    <span style="margin-left:auto;font-size:0.9rem;color:var(--text-muted);" title="Logout">⏻</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <h1 class="page-title" id="page-title">Dashboard</h1>
+                </div>
+                <div class="top-bar-right">
+                    <div class="notification-bell" id="notification-bell" onclick="Notifications.toggle()">
+                        🔔
+                        <span class="notification-badge hidden" id="notification-badge">0</span>
+                        <div class="notification-dropdown" id="notification-dropdown">
+                            <div class="notification-dropdown-header">
+                                <span>Notifications</span>
+                                <a href="#" onclick="Notifications.markAllRead(event)">Mark all read</a>
+                            </div>
+                            <div id="notification-list">
+                                <div class="notification-empty">No notifications</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content" id="page-content">
+                <!-- Content loaded dynamically -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Contact Modal -->
+    <div class="modal-overlay" id="contact-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="contact-modal-title">Add Contact</h3>
+                <button class="modal-close" onclick="Contacts.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="contact-form" onsubmit="Contacts.save(event)">
+                    <input type="hidden" id="contact-id">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="contact-firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name *</label>
+                            <input type="text" class="form-control" id="contact-lastName" required>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="contact-email">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" id="contact-phone">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Company</label>
+                        <input type="text" class="form-control" id="contact-company">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <input type="text" class="form-control" id="contact-address">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-control" id="contact-notes" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="Contacts.closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="Contacts.save(event)">Save Contact</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deal Modal -->
+    <div class="modal-overlay" id="deal-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="deal-modal-title">Add Deal</h3>
+                <button class="modal-close" onclick="Deals.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="deal-form" onsubmit="Deals.save(event)">
+                    <input type="hidden" id="deal-id">
+                    <div class="form-group">
+                        <label class="form-label">Deal Title *</label>
+                        <input type="text" class="form-control" id="deal-title" required>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Value ($)</label>
+                            <input type="number" class="form-control" id="deal-value" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Expected Close Date</label>
+                            <input type="date" class="form-control" id="deal-closeDate">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Contact</label>
+                            <select class="form-control" id="deal-contactId">
+                                <option value="">Select Contact</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Stage</label>
+                            <select class="form-control" id="deal-stageId">
+                                <option value="">Select Stage</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="deal-description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="Deals.closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="Deals.save(event)">Save Deal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Modal -->
+    <div class="modal-overlay" id="activity-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="activity-modal-title">Log Activity</h3>
+                <button class="modal-close" onclick="Activities.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="activity-form" onsubmit="Activities.save(event)">
+                    <input type="hidden" id="activity-id">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Type *</label>
+                            <select class="form-control" id="activity-type" required>
+                                <option value="CALL">📞 Call</option>
+                                <option value="MEETING">🤝 Meeting</option>
+                                <option value="EMAIL">📧 Email</option>
+                                <option value="NOTE">📝 Note</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="datetime-local" class="form-control" id="activity-date">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subject *</label>
+                        <input type="text" class="form-control" id="activity-subject" required>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Contact</label>
+                            <select class="form-control" id="activity-contactId">
+                                <option value="">Select Contact</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Deal</label>
+                            <select class="form-control" id="activity-dealId">
+                                <option value="">Select Deal</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="activity-description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="Activities.closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="Activities.save(event)">Save Activity</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reminder Modal -->
+    <div class="modal-overlay" id="reminder-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="reminder-modal-title">Add Reminder</h3>
+                <button class="modal-close" onclick="Reminders.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="reminder-form" onsubmit="Reminders.save(event)">
+                    <input type="hidden" id="reminder-id">
+                    <div class="form-group">
+                        <label class="form-label">Title *</label>
+                        <input type="text" class="form-control" id="reminder-title" required>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Type *</label>
+                            <select class="form-control" id="reminder-type" required>
+                                <option value="FOLLOW_UP">📋 Follow Up</option>
+                                <option value="CALL">📞 Call</option>
+                                <option value="MEETING">🤝 Meeting</option>
+                                <option value="EMAIL">📧 Email</option>
+                                <option value="OTHER">📌 Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Due Date &amp; Time *</label>
+                            <input type="datetime-local" class="form-control" id="reminder-dueDateTime" required>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Contact</label>
+                            <select class="form-control" id="reminder-contactId">
+                                <option value="">Select Contact</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Deal</label>
+                            <select class="form-control" id="reminder-dealId">
+                                <option value="">Select Deal</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="reminder-description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="Reminders.closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="Reminders.save(event)">Save Reminder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/contacts.js"></script>
+    <script src="js/deals.js"></script>
+    <script src="js/pipeline.js"></script>
+    <script src="js/activities.js"></script>
+    <script src="js/reminders.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

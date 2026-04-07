@@ -1,0 +1,344 @@
+{
+  "info": {
+    "name": "Lightweight CRM API",
+    "description": "Complete API endpoints for the Spring Boot CRM application. Includes all CRUD operations for Contacts, Deals, Activities, Reminders, and Notifications.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"janesmith\",\n    \"email\": \"jane@example.com\",\n    \"password\": \"password123\",\n    \"fullName\": \"Jane Smith\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": [ "{{baseUrl}}" ], "path": [ "auth", "register" ] }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set(\"jwt_token\", jsonData.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"admin123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": [ "{{baseUrl}}" ], "path": [ "auth", "login" ] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Dashboard & Stages",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/dashboard/stats", "host": [ "{{baseUrl}}" ], "path": [ "dashboard", "stats" ] }
+          }
+        },
+        {
+          "name": "Get Pipeline Stages",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/stages", "host": [ "{{baseUrl}}" ], "path": [ "stages" ] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Contacts",
+      "item": [
+        {
+          "name": "Get All Contacts",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/contacts", "host": [ "{{baseUrl}}" ], "path": [ "contacts" ] }
+          }
+        },
+        {
+          "name": "Search Contacts by Name",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/contacts?search=John", "host": [ "{{baseUrl}}" ], "path": [ "contacts" ], "query": [{ "key": "search", "value": "John" }] }
+          }
+        },
+        {
+          "name": "Get Contact by ID",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/contacts/1", "host": [ "{{baseUrl}}" ], "path": [ "contacts", "1" ] }
+          }
+        },
+        {
+          "name": "Add Contact",
+          "request": {
+            "method": "POST",
+            "header": [ 
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Alice\",\n  \"lastName\": \"Wonder\",\n  \"email\": \"alice@example.com\",\n  \"phone\": \"555-9000\",\n  \"company\": \"Wonderland\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/contacts", "host": [ "{{baseUrl}}" ], "path": [ "contacts" ] }
+          }
+        },
+        {
+          "name": "Update Contact",
+          "request": {
+            "method": "PUT",
+            "header": [ 
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Alice\",\n  \"lastName\": \"Wonderland\",\n  \"company\": \"Updated Company Ltd\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/contacts/1", "host": [ "{{baseUrl}}" ], "path": [ "contacts", "1" ] }
+          }
+        },
+        {
+          "name": "Delete Contact",
+          "request": {
+            "method": "DELETE",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/contacts/1", "host": [ "{{baseUrl}}" ], "path": [ "contacts", "1" ] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Deals",
+      "item": [
+        {
+          "name": "Get All Deals",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/deals", "host": [ "{{baseUrl}}" ], "path": [ "deals" ] }
+          }
+        },
+        {
+          "name": "Get Deal by ID",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/deals/1", "host": [ "{{baseUrl}}" ], "path": [ "deals", "1" ] }
+          }
+        },
+        {
+          "name": "Add Deal",
+          "request": {
+            "method": "POST",
+            "header": [ 
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"API Integration\",\n  \"value\": 12000.00,\n  \"contactId\": 1,\n  \"stageId\": 1,\n  \"expectedCloseDate\": \"2024-12-31\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/deals", "host": [ "{{baseUrl}}" ], "path": [ "deals" ] }
+          }
+        },
+        {
+          "name": "Update Deal",
+          "request": {
+            "method": "PUT",
+            "header": [ 
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"API Integration\",\n  \"value\": 15000.00,\n  \"expectedCloseDate\": \"2025-01-15\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/deals/1", "host": [ "{{baseUrl}}" ], "path": [ "deals", "1" ] }
+          }
+        },
+        {
+          "name": "Move Deal Stage",
+          "request": {
+            "method": "PUT",
+            "header": [ 
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stageId\": 2\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/deals/1/stage", "host": [ "{{baseUrl}}" ], "path": [ "deals", "1", "stage" ] }
+          }
+        },
+        {
+          "name": "Delete Deal",
+          "request": {
+            "method": "DELETE",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/deals/1", "host": [ "{{baseUrl}}" ], "path": [ "deals", "1" ] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Activities",
+      "item": [
+        {
+          "name": "Get All Activities",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/activities", "host": [ "{{baseUrl}}" ], "path": [ "activities" ] }
+          }
+        },
+        {
+          "name": "Get Activities by Deal",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/activities?dealId=1", "host": [ "{{baseUrl}}" ], "path": [ "activities" ], "query": [{ "key": "dealId", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Add Activity",
+          "request": {
+            "method": "POST",
+            "header": [ 
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"CALL\",\n  \"subject\": \"Follow up call\",\n  \"description\": \"Discussed pricing terms\",\n  \"contactId\": 1,\n  \"dealId\": 1,\n  \"activityDate\": \"2024-05-10T14:30:00\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/activities", "host": [ "{{baseUrl}}" ], "path": [ "activities" ] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Reminders",
+      "item": [
+        {
+          "name": "Get All Reminders",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/reminders", "host": [ "{{baseUrl}}" ], "path": [ "reminders" ] }
+          }
+        },
+        {
+          "name": "Get Pending Reminders",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/reminders?status=PENDING", "host": [ "{{baseUrl}}" ], "path": [ "reminders" ], "query": [{ "key": "status", "value": "PENDING" }] }
+          }
+        },
+        {
+          "name": "Add Reminder",
+          "request": {
+            "method": "POST",
+            "header": [ 
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Call Alice back\",\n  \"description\": \"Call regarding her recent email.\",\n  \"type\": \"CALL\",\n  \"dueDateTime\": \"2024-05-15T10:00:00\",\n  \"contactId\": 1,\n  \"dealId\": 1\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/reminders", "host": [ "{{baseUrl}}" ], "path": [ "reminders" ] }
+          }
+        },
+        {
+          "name": "Update Reminder Status (Mark Done)",
+          "request": {
+            "method": "PUT",
+            "header": [ 
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DONE\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/reminders/1/status", "host": [ "{{baseUrl}}" ], "path": [ "reminders", "1", "status" ] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Notifications",
+      "item": [
+        {
+          "name": "Get Unread Notifications",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/notifications/unread", "host": [ "{{baseUrl}}" ], "path": [ "notifications", "unread" ] }
+          }
+        },
+        {
+          "name": "Mark Specific Alert as Read",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/notifications/1/read", "host": [ "{{baseUrl}}" ], "path": [ "notifications", "1", "read" ] }
+          }
+        },
+        {
+          "name": "Mark All Alerts as Read",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Authorization", "value": "Bearer {{jwt_token}}" } ],
+            "url": { "raw": "{{baseUrl}}/notifications/read-all", "host": [ "{{baseUrl}}" ], "path": [ "notifications", "read-all" ] }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
